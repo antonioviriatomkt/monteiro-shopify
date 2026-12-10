@@ -1,7 +1,7 @@
 {%- comment -%}
   PostHog custom events — Monteiro Fabrics (2026-10-09).
   Rendered in layout/theme.liquid right after posthog.init.
-  Events: sample_requested · catalogue_downloaded · technical_file_requested · technical_file_submitted · lead_submitted
+  Events: sample_requested · catalogue_requested (click) · catalogue_downloaded (email given, 2026-12-10) · technical_file_requested · technical_file_submitted · lead_submitted
   Also: super properties on every event, and PostHog distinct_id + entry UTMs written to the
   cart as attributes so €0 sample orders can be tied back to their source.
   Vault: WORK/Clients/Monteiro-Fabrics/projects/posthog-uso-completo.md
@@ -140,7 +140,13 @@
       cap('technical_file_requested', Object.assign({}, productCtx(), { sender_form: fid, sector: sectorFromPath() }), { transport: 'sendBeacon' });
       return;
     }
-    /* Catalogue PDF / Dropbox */
+    /* Catalogue behind the email popup (snippets/tf-popup.liquid, 2026-12-10): the click is only a
+       request; catalogue_downloaded is sent once the form is submitted. */
+    if (window.mfIsCatalogue && window.mfIsCatalogue(el)) {
+      cap('catalogue_requested', Object.assign({}, productCtx(), { file: fileName(href), sector: sectorFromPath() }), { transport: 'sendBeacon' });
+      return;
+    }
+    /* Other PDF / Dropbox */
     if (/\.pdf(\?|#|$)|dropbox\.com/i.test(href)) {
       cap('catalogue_downloaded', Object.assign({}, productCtx(), { file: fileName(href), sector: sectorFromPath() }), { transport: 'sendBeacon' });
       return;
@@ -180,6 +186,21 @@
         navigator.sendBeacon('https://contact-to-sender.antoniodias.workers.dev', new Blob([JSON.stringify(lead)], { type: 'text/plain' }));
       } catch (e) {}
     }
+  });
+  document.addEventListener('mf:catalogue-submitted', function (ev) {
+    var d = ev.detail || {}, email = d.email || null;
+    var props = Object.assign({}, productCtx(), { file: d.file || null, sender_form: d.sender_form || null, sector: sectorFromPath(), page: location.pathname, gated: true });
+    if (email) {
+      props.email_domain = email.split('@')[1] || null;
+      try { sessionStorage.setItem(TF_EMAIL_KEY, email); } catch (e) {}
+    }
+    whenReady(function () {
+      if (email) P().identify(email, { email: email });
+      P().capture('catalogue_downloaded', props, { transport: 'sendBeacon' });
+    });
+  });
+  document.addEventListener('mf:catalogue-direct', function (ev) {
+    cap('catalogue_downloaded', Object.assign({}, productCtx(), { file: (ev.detail || {}).file || null, sector: sectorFromPath(), page: location.pathname, gated: false }), { transport: 'sendBeacon' });
   });
   (function reidentifyTf() {
     var email = null;

@@ -11,6 +11,13 @@
   Progressive enhancement: no JS, no SDK, unknown form id, or nothing rendered in 3 s → the link's
   own href (the hosted form) is followed, as before.
   Vault: WORK/Clients/Monteiro-Fabrics/tasks/website/ficha-tecnica-popup-sender-atribuicao.md
+
+  2026-12-10 — Catalogues use the same popup: every link to a catalogue PDF (isCatalogue below) opens
+  ONE shared Sender form (CATALOGUE_FORM), translated here, and the PDF of the clicked link opens after
+  the submit. Events: `mf:catalogue-submitted` { sender_form, email, file } and, when the form cannot
+  load and the PDF opens directly, `mf:catalogue-direct` { file }.
+  Same day: Sender's SDK stopped showing .sender-form-success when the form has a redirect, so
+  `mf:tf-submitted` no longer fired. watch() now turns the SDK redirect off and does it itself.
 {%- endcomment -%}
 <style>
   .mf-tf-dialog { width: min(480px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 40px 16px 16px; border: 0; border-radius: 4px; background: #fff; color: #000; text-align: center; overflow: auto; }
@@ -26,6 +33,153 @@
 (function () {
   var LOAD_TIMEOUT = 3000;
   var dialogs = {};
+  {%- liquid
+    assign mf_loc = request.locale.iso_code | slice: 0, 2
+    assign c_title = 'Download the catalogue'
+    assign c_email = 'Email'
+    assign c_name = 'Name'
+    assign c_name_ph = 'Your name'
+    assign c_email_ph = 'your.email@example.com'
+    assign c_company = 'Company'
+    assign c_required = 'Please fill out this field.'
+    assign c_invalid = 'Please enter a valid email address.'
+    assign c_button = 'Download catalogue'
+    assign c_wait = 'Opening…'
+    assign c_thanks = 'Thank you!'
+    assign c_opening = 'Your catalogue is opening.'
+    assign c_legal = 'By downloading, you agree that Monteiro Fabrics may contact you about this catalogue. Read our [l]Privacy Policy[/l].'
+    case mf_loc
+      when 'pt'
+        assign c_company = 'Empresa'
+        assign c_required = 'Preencha este campo.'
+        assign c_invalid = 'Introduza um email válido.'
+        assign c_title = 'Descarregar o catálogo'
+        assign c_name = 'Nome'
+        assign c_name_ph = 'O seu nome'
+        assign c_email_ph = 'o.seu.email@exemplo.com'
+        assign c_button = 'Descarregar catálogo'
+        assign c_wait = 'A abrir…'
+        assign c_thanks = 'Obrigado!'
+        assign c_opening = 'O seu catálogo está a abrir.'
+        assign c_legal = 'Ao descarregar, aceita que a Monteiro Fabrics o possa contactar sobre este catálogo. Leia a nossa [l]Política de Privacidade[/l].'
+      when 'fr'
+        assign c_company = 'Entreprise'
+        assign c_required = 'Veuillez remplir ce champ.'
+        assign c_invalid = 'Veuillez saisir une adresse e-mail valide.'
+        assign c_title = 'Télécharger le catalogue'
+        assign c_email = 'E-mail'
+        assign c_name = 'Nom'
+        assign c_name_ph = 'Votre nom'
+        assign c_email_ph = 'votre.email@exemple.com'
+        assign c_button = 'Télécharger le catalogue'
+        assign c_wait = 'Ouverture…'
+        assign c_thanks = 'Merci !'
+        assign c_opening = 'Votre catalogue s’ouvre.'
+        assign c_legal = 'En téléchargeant, vous acceptez que Monteiro Fabrics vous contacte au sujet de ce catalogue. Lisez notre [l]Politique de confidentialité[/l].'
+      when 'de'
+        assign c_company = 'Unternehmen'
+        assign c_required = 'Bitte füllen Sie dieses Feld aus.'
+        assign c_invalid = 'Bitte geben Sie eine gültige E-Mail-Adresse ein.'
+        assign c_title = 'Katalog herunterladen'
+        assign c_email = 'E-Mail'
+        assign c_name_ph = 'Ihr Name'
+        assign c_email_ph = 'ihre.email@beispiel.de'
+        assign c_button = 'Katalog herunterladen'
+        assign c_wait = 'Wird geöffnet…'
+        assign c_thanks = 'Vielen Dank!'
+        assign c_opening = 'Ihr Katalog wird geöffnet.'
+        assign c_legal = 'Mit dem Download stimmen Sie zu, dass Monteiro Fabrics Sie zu diesem Katalog kontaktieren darf. Lesen Sie unsere [l]Datenschutzerklärung[/l].'
+      when 'es'
+        assign c_company = 'Empresa'
+        assign c_required = 'Rellene este campo.'
+        assign c_invalid = 'Introduzca un correo electrónico válido.'
+        assign c_title = 'Descargar el catálogo'
+        assign c_email = 'Correo electrónico'
+        assign c_name = 'Nombre'
+        assign c_name_ph = 'Su nombre'
+        assign c_email_ph = 'su.email@ejemplo.com'
+        assign c_button = 'Descargar catálogo'
+        assign c_wait = 'Abriendo…'
+        assign c_thanks = '¡Gracias!'
+        assign c_opening = 'Su catálogo se está abriendo.'
+        assign c_legal = 'Al descargar, acepta que Monteiro Fabrics pueda contactarle sobre este catálogo. Lea nuestra [l]Política de privacidad[/l].'
+      when 'it'
+        assign c_company = 'Azienda'
+        assign c_required = 'Compili questo campo.'
+        assign c_invalid = 'Inserisca un indirizzo email valido.'
+        assign c_title = 'Scarica il catalogo'
+        assign c_name = 'Nome'
+        assign c_name_ph = 'Il suo nome'
+        assign c_email_ph = 'la.sua.email@esempio.it'
+        assign c_button = 'Scarica il catalogo'
+        assign c_wait = 'Apertura…'
+        assign c_thanks = 'Grazie!'
+        assign c_opening = 'Il catalogo si sta aprendo.'
+        assign c_legal = 'Scaricando, accetta che Monteiro Fabrics possa contattarla riguardo a questo catalogo. Legga la nostra [l]Informativa sulla privacy[/l].'
+    endcase
+    assign root = routes.root_url
+    if root == '/'
+      assign root = ''
+    endif
+  -%}
+  var CATALOGUE_FORM = 'eXDvAg';
+  var T = { title: {{ c_title | json }}, email: {{ c_email | json }}, name: {{ c_name | json }}, namePh: {{ c_name_ph | json }}, emailPh: {{ c_email_ph | json }},
+    button: {{ c_button | json }}, wait: {{ c_wait | json }}, company: {{ c_company | json }}, required: {{ c_required | json }}, invalid: {{ c_invalid | json }}, thanks: {{ c_thanks | json }}, opening: {{ c_opening | json }}, legal: {{ c_legal | json }},
+    privacy: {{ root | append: '/pages/privacy-policy' | json }} };
+  var PAGE_CATALOGUE = {{ product.metafields.custom.download_catalogue_url.value | json }};
+
+  function path(u) { try { var x = new URL(u, location.href); return x.hostname + x.pathname; } catch (e) { return ''; } }
+  function fileOf(u) { try { return decodeURIComponent(new URL(u, location.href).pathname.split('/').pop()); } catch (e) { return ''; } }
+
+  /* A link to a catalogue file: marked data-mf-catalogue, or a PDF / Dropbox file that is this product's
+     catalogue, says "catalogue" (any of the 6 languages) or has a catalogue file name. Technical files,
+     certificates, tickets and Dropbox folders (/scl/fo/) stay open. */
+  function isCatalogue(a) {
+    var href = a.getAttribute('href') || '';
+    if (!/\.pdf(\?|#|$)|dropbox\.com/i.test(href)) return false;
+    if (a.hasAttribute('data-mf-catalogue')) return true;
+    var file = fileOf(href);
+    if (/\/scl\/fo\//.test(href) || /^TF[_-]/i.test(file)) return false;
+    if (PAGE_CATALOGUE && path(PAGE_CATALOGUE) === path(href)) return true;
+    if (/cat[aá]log|katalog/i.test((a.textContent || '') + ' ' + (a.getAttribute('aria-label') || '') + ' ' + (a.title || ''))) return true;
+    return /(^|[_-])cat[_-]|catalog|^CHANCE_|mediflex|stock_service|^PEEL\.pdf|^pure_move|^essentials_/i.test(file);
+  }
+  window.mfIsCatalogue = isCatalogue;
+
+  /* Sender's form has one language; the iframe is same-origin, so the texts are set here. */
+  function translate(doc) {
+    function set(sel, text) { var el = doc.querySelector(sel); if (el) el.textContent = text; }
+    var em = doc.querySelector('input[name="email"]'), nm = doc.querySelector('input[name="firstname"]');
+    [[em, T.email, T.emailPh], [nm, T.name, T.namePh]].forEach(function (x) {
+      if (!x[0]) return;
+      x[0].placeholder = x[2];
+      var l = x[0].parentNode.querySelector('label'); if (l) l.textContent = x[1];
+    });
+    doc.querySelectorAll('.sender-form-inputs label').forEach(function (l) {
+      if (!/^\s*company/i.test(l.textContent)) return;
+      var i = l.parentNode.querySelector('input'); l.textContent = T.company; if (i) i.placeholder = T.company;
+    });
+    /* Sender writes its validation messages in English as they appear */
+    var box = doc.querySelector('form');
+    new MutationObserver(function () {
+      doc.querySelectorAll('.error-message').forEach(function (m) {
+        if (m.id === 'bouncer-error_backend') return;
+        var i = m.parentNode.querySelector('input'), t = i && i.type === 'email' && i.value ? T.invalid : T.required;
+        if (m.textContent.trim() && m.textContent !== t) m.textContent = t;
+      });
+    }).observe(box, { subtree: true, childList: true, characterData: true });
+    var b = doc.querySelector('.sender-form .sender-form-button');
+    if (b) { b.textContent = T.button; b.setAttribute('text_during_submit', T.wait); }
+    set('.sender-form-success .sender-form-title', T.thanks);
+    set('.sender-form-success .sender-form-subtitle', T.opening);
+    var legal = doc.querySelector('.sender-form-bottom-text p') || doc.querySelector('.sender-form-bottom-text');
+    if (legal) {
+      var p = T.legal.split(/\[\/?l\]/), a = doc.createElement('a');
+      a.href = T.privacy; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p[1]; a.style.textDecoration = 'underline';
+      legal.textContent = ''; legal.append(p[0], a, p[2] || '');
+    }
+    doc.documentElement.lang = {{ request.locale.iso_code | json }};
+  }
 
   function formConfig(id) {
     var forms = window.senderObjects && window.senderObjects.forms;
@@ -56,8 +210,11 @@
   function watch(d, cfg) {
     var iframe = d.querySelector('.sender-form-field iframe');
     var doc = iframe && iframe.contentDocument;
-    if (!doc || d._mfWatched) return !!doc;
+    if (!doc || !doc.querySelector('form')) return false;
+    if (d._mfWatched) return true;
     d._mfWatched = true;
+    cfg.redirect_after = false;   /* the redirect happens below, after the event */
+    if (d._mfPdf) translate(doc);
     var email = '';
     function readEmail() {
       var el = doc.querySelector('input[type="email"]');
@@ -73,26 +230,51 @@
       if (reported || !ok || ok.style.display !== 'block') return;
       reported = true;
       readEmail();
-      document.dispatchEvent(new CustomEvent('mf:tf-submitted', { detail: { sender_form: cfg.id, email: email || null } }));
+      var target = d._mfPdf || cfg.redirect_url;
+      d._mfDone = true;
+      document.dispatchEvent(new CustomEvent(d._mfPdf ? 'mf:catalogue-submitted' : 'mf:tf-submitted',
+        { detail: { sender_form: cfg.id, email: email || null, file: d._mfPdf ? fileOf(target) : null } }));
+      if (target) setTimeout(function () { location.href = target; }, 400);
     }).observe(doc, { subtree: true, attributes: true, attributeFilter: ['style'] });
     return true;
   }
 
-  function open(link, id) {
+  function open(link, id, pdf) {
     var cfg = formConfig(id);
     if (!cfg || !cfg.embed_hash || cfg.is_active === false) return false;
-    var d = dialogs[id] || (dialogs[id] = build(cfg, (link.textContent || '').trim()));
+    var d = dialogs[id] || (dialogs[id] = build(cfg, pdf ? T.title : (link.textContent || '').trim()));
+    if (pdf) {
+      d._mfPdf = pdf;
+      /* already sent on this page view (e.g. back from the PDF): no second form, just the file */
+      if (d._mfDone) { direct(pdf); return true; }
+    } else if (d._mfDone && cfg.redirect_url) { location.href = cfg.redirect_url; return true; }
     try { d.showModal(); } catch (e) { return false; }
     if (watch(d, cfg)) return true;
     try { window.senderForms.render(id); } catch (e) {}
     var t0 = Date.now();
     (function poll() {
       if (watch(d, cfg)) return;
-      if (Date.now() - t0 > LOAD_TIMEOUT) { d.close(); delete dialogs[id]; d.remove(); location.href = link.href; return; }
+      if (Date.now() - t0 > LOAD_TIMEOUT) { d.close(); delete dialogs[id]; d.remove(); if (pdf) direct(pdf); else location.href = link.href; return; }
       setTimeout(poll, 100);
     })();
     return true;
   }
+
+  /* The PDF opens without the form (SDK blocked, or already sent on this page view). */
+  function direct(pdf) {
+    document.dispatchEvent(new CustomEvent('mf:catalogue-direct', { detail: { file: fileOf(pdf) } }));
+    location.href = pdf;
+  }
+
+  function onCatalogue(ev) {
+    if (ev.defaultPrevented || ev.button > 1 || (ev.type === 'auxclick' && ev.button !== 1)) return;
+    var a = ev.target.closest && ev.target.closest('a[href]');
+    if (!a || !isCatalogue(a)) return;
+    ev.preventDefault();
+    if (typeof HTMLDialogElement !== 'function' || !open(a, CATALOGUE_FORM, a.href)) direct(a.href);
+  }
+  document.addEventListener('click', onCatalogue);
+  document.addEventListener('auxclick', onCatalogue);
 
   document.addEventListener('click', function (ev) {
     if (ev.defaultPrevented || ev.button !== 0 || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
