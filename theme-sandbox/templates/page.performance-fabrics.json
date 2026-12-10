@@ -16,7 +16,6 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/performance-healthcare-recliner.jpg",
-            "label": "Healthcare",
             "pos_x": 40,
             "pos_y": 45
           }
@@ -25,7 +24,6 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/upholstery_fabrics_for_dentist_chair.png",
-            "label": "Medical",
             "pos_x": 55,
             "pos_y": 50
           }
@@ -34,7 +32,6 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/performance-medical-transport-stretcher.jpg",
-            "label": "Medical transport",
             "pos_x": 50,
             "pos_y": 65
           }
@@ -43,7 +40,6 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/performance-transportation-bus-seats.jpg",
-            "label": "Transportation & mobility",
             "pos_x": 60,
             "pos_y": 75
           }
@@ -52,7 +48,6 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/performance-public-spaces-auditorium.jpg",
-            "label": "Contract & public spaces",
             "pos_x": 50,
             "pos_y": 50
           }
@@ -61,7 +56,6 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/gym-exercise-bench.jpg",
-            "label": "Fitness",
             "pos_x": 50,
             "pos_y": 50
           }
@@ -70,7 +64,6 @@
           "type": "slide",
           "settings": {
             "image": "shopify://shop_images/fabricante_cadeiras_estadio_xxx2.png",
-            "label": "Sports & arenas",
             "pos_x": 60,
             "pos_y": 60
           }

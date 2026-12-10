@@ -1,8 +1,7 @@
 {%- comment -%}
   Applications hero (10/12/2026) — fixed headline over crossfading application photos. Built for
-  /pages/performance-fabrics; reusable. The H1, text and button stay still while the photo and the active
-  sector label change, so the heading is in the page once. Sector labels double as slide navigation.
-  Pauses on button, focus and hidden tab; no autoplay with prefers-reduced-motion.
+  /pages/performance-fabrics; reusable. The H1, text and button stay still while the photo changes, so the
+  heading is in the page once. Pause button, swipe on touch, no autoplay with prefers-reduced-motion.
   Setting ids match image-with-text-overlay, so the hero translations keep their keys.
 {%- endcomment -%}
 {%- liquid
@@ -10,28 +9,22 @@
   assign n = section.blocks.size
   assign t_pause = 'Pause slideshow'
   assign t_play = 'Play slideshow'
-  assign t_nav = 'Applications'
   case request.locale.iso_code
     when 'pt-PT'
       assign t_pause = 'Pausar apresentação'
       assign t_play = 'Retomar apresentação'
-      assign t_nav = 'Aplicações'
     when 'fr'
       assign t_pause = 'Mettre le diaporama en pause'
       assign t_play = 'Relancer le diaporama'
-      assign t_nav = 'Applications'
     when 'de'
       assign t_pause = 'Diashow anhalten'
       assign t_play = 'Diashow fortsetzen'
-      assign t_nav = 'Anwendungen'
     when 'es'
       assign t_pause = 'Pausar la presentación'
       assign t_play = 'Reanudar la presentación'
-      assign t_nav = 'Aplicaciones'
     when 'it'
       assign t_pause = 'Metti in pausa la presentazione'
       assign t_play = 'Riprendi la presentazione'
-      assign t_nav = 'Applicazioni'
   endcase
 -%}
 {% style %}
@@ -40,36 +33,23 @@
   #ah-{{ sid }} .ah-slide.is-on { opacity: 1; }
   #ah-{{ sid }} .ah-slide img { width: 100%; height: 100%; object-fit: cover; display: block; }
   #ah-{{ sid }} .ah-veil { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(17,17,17,.5) 0%, rgba(17,17,17,.46) 55%, rgba(17,17,17,.74) 100%); }
-  #ah-{{ sid }} .ah-body { position: absolute; inset: 0 0 76px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 70px 24px 0; }
+  #ah-{{ sid }} .ah-body { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; text-align: center; padding: 70px 24px 0; }
   #ah-{{ sid }} .feature-subheader { color: #fff; margin: 0 0 18px; }
   #ah-{{ sid }} .ah-title { color: #fff; text-align: center; font-size: 34px; line-height: 1.15; margin: 0 auto 20px; max-width: {{ section.settings.title_width }}em; text-wrap: balance; }
   #ah-{{ sid }} .ah-text, #ah-{{ sid }} .ah-text p { text-align: center; text-wrap: balance; }
   #ah-{{ sid }} .ah-text { color: #fff; max-width: 44em; margin: 0 auto 28px; }
   #ah-{{ sid }} .ah-text p { margin: 0; }
-  #ah-{{ sid }} .ah-bar { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: stretch; gap: 8px; padding: 0 16px 16px; }
-  #ah-{{ sid }} .ah-nav { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; }
-  #ah-{{ sid }} .ah-nav button { flex: 1 1 0; min-width: 0; min-height: 44px; appearance: none; background: none; border: 0; border-radius: 0; padding: 12px 0 0; margin: 0; color: #fff; font: inherit; font-size: 13px; line-height: 1.3; text-align: left; cursor: pointer; opacity: .75; }
-  #ah-{{ sid }} .ah-nav button::before { content: ""; display: block; height: 2px; background: rgba(255,255,255,.45); margin-bottom: 10px; }
-  #ah-{{ sid }} .ah-nav button[aria-current="true"] { opacity: 1; font-weight: 600; }
-  #ah-{{ sid }} .ah-nav button[aria-current="true"]::before { background: #fff; }
-  #ah-{{ sid }} .ah-nav button:hover { opacity: 1; }
-  #ah-{{ sid }} .ah-pp { flex: 0 0 44px; width: 44px; height: 44px; appearance: none; background: none; border: 0; padding: 0; margin: 0; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  #ah-{{ sid }} .ah-pp { position: absolute; right: 12px; bottom: 12px; width: 44px; height: 44px; appearance: none; background: none; border: 0; padding: 0; margin: 0; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; }
   #ah-{{ sid }} .ah-pp svg { width: 16px; height: 16px; fill: currentColor; }
   #ah-{{ sid }} .ah-pp .ah-i-play, #ah-{{ sid }}.is-paused .ah-pp .ah-i-pause { display: none; }
   #ah-{{ sid }}.is-paused .ah-pp .ah-i-play { display: block; }
   #ah-{{ sid }} button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
-  #ah-{{ sid }} .ah-now { display: block; position: absolute; left: 16px; bottom: 62px; font-size: 14px; font-weight: 600; }
-  @media (max-width: 991px) { #ah-{{ sid }} .ah-nav button span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; } }
   @media (min-width: 768px) {
     #ah-{{ sid }} { height: {{ section.settings.height_desktop }}px; }
     #ah-{{ sid }} .ah-title { font-size: {{ section.settings.title_size | times: 0.7 | round }}px; }
-    #ah-{{ sid }} .ah-bar { padding: 0 40px 24px; gap: 16px; }
-    #ah-{{ sid }} .ah-now { left: 40px; bottom: 70px; }
   }
   @media (min-width: 992px) {
     #ah-{{ sid }} .ah-title { font-size: {{ section.settings.title_size }}px; }
-    #ah-{{ sid }} .ah-nav { gap: 12px; }
-    #ah-{{ sid }} .ah-now { display: none; }
   }
   @media (prefers-reduced-motion: reduce) { #ah-{{ sid }} .ah-slide { transition: none; } }
 {% endstyle %}
@@ -100,26 +80,18 @@
     </div>
   </div>
   {%- if n > 1 -%}
-    <span class="ah-now" aria-hidden="true">{{ section.blocks.first.settings.label | escape }}</span>
-    <div class="ah-bar">
-      <div class="ah-nav" role="group" aria-label="{{ t_nav }}">
-        {%- for block in section.blocks -%}
-          <button type="button"{% if forloop.first %} aria-current="true"{% endif %}><span>{{ block.settings.label | escape }}</span></button>
-        {%- endfor -%}
-      </div>
       <button type="button" class="ah-pp" aria-label="{{ t_pause }}" data-pause="{{ t_pause }}" data-play="{{ t_play }}">
         <svg class="ah-i-pause" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 2h3.5v12H3zM9.5 2H13v12H9.5z"/></svg>
         <svg class="ah-i-play" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2l10 6-10 6z"/></svg>
       </button>
-    </div>
   {%- endif -%}
 </div>
 
 <script>
 (function () {
   var root = document.getElementById('ah-{{ sid }}'); if (!root || root.dataset.ready) return; root.dataset.ready = '1';
-  var slides = [].slice.call(root.querySelectorAll('.ah-slide')), btns = [].slice.call(root.querySelectorAll('.ah-nav button'));
-  var pp = root.querySelector('.ah-pp'), now = root.querySelector('.ah-now'), speed = +root.dataset.speed, i = 0, timer = null, paused = false, turn = 0;
+  var slides = [].slice.call(root.querySelectorAll('.ah-slide'));
+  var pp = root.querySelector('.ah-pp'), speed = +root.dataset.speed, i = 0, timer = null, paused = false, turn = 0;
   if (slides.length < 2) return;
   function load(s) {
     var m = s.querySelector('img'); if (!m) return Promise.resolve();
@@ -133,15 +105,12 @@
       if (mine !== turn) return;
       i = k;
       slides.forEach(function (s, x) { s.classList.toggle('is-on', x === k); if (x === k) s.removeAttribute('aria-hidden'); else s.setAttribute('aria-hidden', 'true'); });
-      btns.forEach(function (b, x) { if (x === k) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
-      now.textContent = btns[k].textContent;
       load(slides[(k + 1) % slides.length]);
       arm();
     });
   }
   function arm() { clearTimeout(timer); if (!paused && !document.hidden) timer = setTimeout(function () { go(i + 1); }, speed); }
   function setPaused(p) { paused = p; root.classList.toggle('is-paused', p); pp.setAttribute('aria-label', p ? pp.dataset.play : pp.dataset.pause); arm(); }
-  btns.forEach(function (b, x) { b.addEventListener('click', function () { setPaused(true); go(x); }); });
   pp.addEventListener('click', function () { setPaused(!paused); });
   document.addEventListener('visibilitychange', arm);
   var x0 = null;
@@ -175,7 +144,6 @@
       "name": "Application",
       "settings": [
         { "type": "image_picker", "id": "image", "label": "Photo", "info": "At least 1600px wide" },
-        { "type": "text", "id": "label", "label": "Application name" },
         { "type": "range", "id": "pos_x", "label": "Horizontal focus", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 },
         { "type": "range", "id": "pos_y", "label": "Vertical focus", "min": 0, "max": 100, "step": 5, "unit": "%", "default": 50 }
       ]
