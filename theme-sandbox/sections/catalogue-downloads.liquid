@@ -1,0 +1,68 @@
+{%- comment -%}
+  Catalogue downloads (10/12/2026) — cover + one line + PDF link per catalogue. Built for
+  /pages/performance-fabrics; reusable. Links carry data-mf-catalogue so a later email gate can hook them.
+{%- endcomment -%}
+{%- assign sid = section.id -%}
+{% style %}
+  #cd-{{ sid }} { background: {{ section.settings.bg_color }}; color: {{ section.settings.text_color }}; }
+  #cd-{{ sid }} .cd-head { text-align: center; max-width: 720px; margin: 0 auto 48px; }
+  #cd-{{ sid }} .cd-eyebrow { letter-spacing: .12em; text-transform: uppercase; font-size: 13px; font-weight: 600; color: {{ section.settings.accent }}; margin-bottom: 12px; }
+  #cd-{{ sid }} .cd-title { font-size: 38px; font-weight: 400; line-height: 1.15; margin: 0; color: inherit; text-align: center; }
+  #cd-{{ sid }} .cd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; max-width: 1080px; margin: 0 auto; }
+  #cd-{{ sid }} .cd-card { display: flex; flex-direction: column; }
+  #cd-{{ sid }} .cd-cover { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #e9e9e5; }
+  #cd-{{ sid }} .cd-cover img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .4s; }
+  #cd-{{ sid }} .cd-card:hover .cd-cover img { transform: scale(1.02); }
+  #cd-{{ sid }} h3 { font-size: 22px; font-weight: 500; line-height: 1.3; margin: 22px 0 8px; text-align: left; color: inherit; }
+  #cd-{{ sid }} .cd-text { font-size: 16px; line-height: 1.6; margin: 0 0 16px; }
+  #cd-{{ sid }} .cd-link { margin-top: auto; align-self: flex-start; display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; font-size: 15px; color: {{ section.settings.accent }}; text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 767px) { #cd-{{ sid }} .cd-grid { grid-template-columns: 1fr; gap: 40px; } #cd-{{ sid }} .cd-title { font-size: 30px; } #cd-{{ sid }} .cd-head { margin-bottom: 32px; } }
+  @media (prefers-reduced-motion: reduce) { #cd-{{ sid }} .cd-cover img { transition: none; } }
+{% endstyle %}
+<div id="cd-{{ sid }}" data-section-type="catalogue-downloads">
+  <div class="wide-container half-gutter section-spacing">
+    <div class="cd-head">
+      {%- if section.settings.eyebrow != blank -%}<div class="cd-eyebrow">{{ section.settings.eyebrow | escape }}</div>{%- endif -%}
+      {%- if section.settings.title != blank -%}<h2 class="cd-title">{{ section.settings.title | escape }}</h2>{%- endif -%}
+    </div>
+    <div class="cd-grid">
+      {%- for block in section.blocks -%}
+        <div class="cd-card" {{ block.shopify_attributes }}>
+          <a class="cd-cover" href="{{ block.settings.pdf }}" target="_blank" rel="noopener" tabindex="-1" aria-hidden="true" data-mf-catalogue="{{ block.settings.title | escape }}">
+            {%- if block.settings.cover != blank -%}{{ block.settings.cover | image_url: width: 1280 | image_tag: loading: 'lazy', widths: '480, 720, 1080, 1280', sizes: '(max-width: 767px) 100vw, 530px', alt: '' }}{%- endif -%}
+          </a>
+          <h3>{{ block.settings.title | escape }}</h3>
+          {%- if block.settings.text != blank -%}<p class="cd-text">{{ block.settings.text | escape }}</p>{%- endif -%}
+          <a class="cd-link" href="{{ block.settings.pdf }}" target="_blank" rel="noopener" aria-label="{{ block.settings.link_label | escape }}: {{ block.settings.title | escape }}" data-mf-catalogue="{{ block.settings.title | escape }}">{{ block.settings.link_label | escape }}</a>
+        </div>
+      {%- endfor -%}
+    </div>
+  </div>
+</div>
+{% schema %}
+{
+  "name": "Catalogue downloads",
+  "settings": [
+    { "type": "text", "id": "eyebrow", "label": "Eyebrow" },
+    { "type": "text", "id": "title", "label": "Heading" },
+    { "type": "color", "id": "bg_color", "label": "Background", "default": "#ffffff" },
+    { "type": "color", "id": "text_color", "label": "Text", "default": "#111111" },
+    { "type": "color", "id": "accent", "label": "Accent", "default": "#3b3b39" }
+  ],
+  "blocks": [
+    {
+      "type": "catalogue",
+      "name": "Catalogue",
+      "settings": [
+        { "type": "image_picker", "id": "cover", "label": "Cover" },
+        { "type": "text", "id": "title", "label": "Title" },
+        { "type": "textarea", "id": "text", "label": "Text" },
+        { "type": "text", "id": "link_label", "label": "Link label" },
+        { "type": "url", "id": "pdf", "label": "PDF link" }
+      ]
+    }
+  ],
+  "max_blocks": 4,
+  "presets": [{ "name": "Catalogue downloads" }]
+}
+{% endschema %}

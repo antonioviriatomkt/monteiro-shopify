@@ -10,28 +10,93 @@
 {
   "sections": {
     "hero": {
-      "type": "image-with-text-overlay",
+      "type": "applications-hero",
+      "blocks": {
+        "a1": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/performance-healthcare-recliner.jpg",
+            "label": "Healthcare",
+            "pos_x": 40,
+            "pos_y": 45
+          }
+        },
+        "a2": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/upholstery_fabrics_for_dentist_chair.png",
+            "label": "Medical",
+            "pos_x": 55,
+            "pos_y": 50
+          }
+        },
+        "a3": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/performance-medical-transport-stretcher.jpg",
+            "label": "Medical transport",
+            "pos_x": 50,
+            "pos_y": 65
+          }
+        },
+        "a4": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/performance-transportation-bus-seats.jpg",
+            "label": "Transportation & mobility",
+            "pos_x": 60,
+            "pos_y": 75
+          }
+        },
+        "a5": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/performance-public-spaces-auditorium.jpg",
+            "label": "Contract & public spaces",
+            "pos_x": 50,
+            "pos_y": 50
+          }
+        },
+        "a6": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/gym-exercise-bench.jpg",
+            "label": "Fitness",
+            "pos_x": 50,
+            "pos_y": 50
+          }
+        },
+        "a7": {
+          "type": "slide",
+          "settings": {
+            "image": "shopify://shop_images/fabricante_cadeiras_estadio_xxx2.png",
+            "label": "Sports & arenas",
+            "pos_x": 60,
+            "pos_y": 60
+          }
+        }
+      },
+      "block_order": [
+        "a1",
+        "a2",
+        "a3",
+        "a4",
+        "a5",
+        "a6",
+        "a7"
+      ],
       "settings": {
-        "image": "shopify://shop_images/fabricante_cadeiras_estadio_xxx2.png",
-        "height": "fixed",
         "height_desktop": 650,
         "height_mobile": 750,
         "subheading": "Monteiro Performance Fabrics",
         "title": "Performance fabrics engineered for demanding environments",
         "title_size": 58,
         "title_width": 28,
-        "heading_h1": true,
         "text": "<p>Coated and engineered textiles for buyers who specify on certification, durability, compliance and operational risk.</p>",
-        "enlarge_text": false,
         "button_label": "Talk to the technical team",
         "button_link": "shopify://pages/contact",
-        "button_2_label": "",
-        "button_2_link": "",
-        "image_link": "",
-        "overlay_position": "position--hcenter position--vcenter",
-        "full_width": true,
-        "mobile_overlay_under": false,
-        "overlay_style_tint": true
+        "autoplay": true,
+        "autoplay_speed": 5
       }
     },
     "story": {
@@ -351,7 +416,7 @@
         "title": "The certifications that decide the spec",
         "intro": "<p>Certifications vary by fabric grade. The table shows the standards the performance range is tested against. Ask the technical team for the certificate that applies to your specification.</p>",
         "align": "center",
-        "note": "<p>A rating tied to a named grade applies to that grade only.</p><p>Grade pages: <a href=\"/collections/chance-crib-5\">CHANCE Crib 5</a> · <a href=\"/collections/chance-crib-7-b1\">CHANCE Crib 7 / B1</a></p><p>*Metallic colours are rated at 150,000 Martindale rubs.</p>",
+        "note": "<p>A rating tied to a named grade applies to that grade only.</p><p>Grade pages: <a href=\"/products/chance-crib-5\">CHANCE Crib 5</a> · <a href=\"/products/chance-crib-7-b1\">CHANCE Crib 7 / B1</a></p><p>*Metallic colours are rated at 150,000 Martindale rubs.</p>",
         "bg_color": "#fafaf8",
         "text_color": "#111111",
         "line_color": "#e0e0dc",
@@ -810,6 +875,42 @@
         "color_bg": "",
         "color_text": ""
       }
+    },
+    "catalogues": {
+      "type": "catalogue-downloads",
+      "blocks": {
+        "c1": {
+          "type": "catalogue",
+          "settings": {
+            "cover": "shopify://shop_images/catalogue-cover-performance-fabrics.jpg",
+            "title": "Performance Fabrics",
+            "text": "The technical division: how we develop and test fabrics, and the certifications behind the range.",
+            "link_label": "Download catalogue (PDF)",
+            "pdf": "https://cdn.shopify.com/s/files/1/0711/9801/5791/files/MR_web_cat_PERFORMANCE_FABRICS_NOV2026_ipad.pdf?v=1796896249"
+          }
+        },
+        "c2": {
+          "type": "catalogue",
+          "settings": {
+            "cover": "shopify://shop_images/catalogue-cover-chance-mediflex.jpg",
+            "title": "CHANCE Mediflex",
+            "text": "The healthcare and medical fabric: cleaning, biocompatibility, warranty and all 36 colours.",
+            "link_label": "Download catalogue (PDF)",
+            "pdf": "https://cdn.shopify.com/s/files/1/0711/9801/5791/files/MR_web_cat_CHANCE_MEDIFLEX_SET2026_Ipad.pdf?v=1796896299"
+          }
+        }
+      },
+      "block_order": [
+        "c1",
+        "c2"
+      ],
+      "settings": {
+        "eyebrow": "Catalogues",
+        "title": "See the range in detail",
+        "bg_color": "#ffffff",
+        "text_color": "#111111",
+        "accent": "#3b3b39"
+      }
     }
   },
   "order": [
@@ -817,6 +918,7 @@
     "story",
     "tech",
     "sectors",
+    "catalogues",
     "certs",
     "quality",
     "process",
