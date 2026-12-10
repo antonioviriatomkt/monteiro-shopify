@@ -1,0 +1,324 @@
+{%- comment -%}
+  Stock service on grade pages (2026-12-09, preview theme only).
+  Renders only when a colour variant has custom.stock_service = true, or the product links a
+  catalogue product through custom.catalogue_product (CHANCE Mediflex). Every other product is untouched.
+  - stocked colours: dot, sorted first (list order), rest A–Z; aria-label "<name>, in stock"
+  - label "Colour: X · In stock"; checkbox "In stock only (n)"
+  - stock block: "Stock service: N colours ready to ship" / "X is not in the stock range." + PDF link
+    PDF = product metafield custom.stock_catalogue_url, else theme setting mf_stock_pdf_url, else the
+    CHANCE 2.0 Stock Service PDF below
+  - Mediflex: tabs "CHANCE 2.0 palette (n)" / "Mediflex catalogue (n)"; the catalogue tab lists the
+    linked product's variants and add to cart uses that product's variant id
+  Usage: {% render 'mf-stock-picker', product: product %} after .option-selectors in the variant picker.
+{%- endcomment -%}
+{%- liquid
+  assign cat = product.metafields.custom.catalogue_product.value
+  assign colour_idx = -1
+  for o in product.options
+    assign ol = o | downcase
+    if ol == 'color' or ol == 'colour' or ol == 'cor' or ol == 'couleur' or ol == 'farbe' or ol == 'colore'
+      assign colour_idx = forloop.index0
+      break
+    endif
+  endfor
+  assign stock_names = ''
+  assign stock_n = 0
+  if colour_idx >= 0
+    for v in product.variants
+      if v.metafields.custom.stock_service == true
+        assign stock_names = stock_names | append: v.options[colour_idx] | append: '¦'
+        assign stock_n = stock_n | plus: 1
+      endif
+    endfor
+  endif
+  assign pdf = product.metafields.custom.stock_catalogue_url.value | default: settings.mf_stock_pdf_url | default: 'https://cdn.shopify.com/s/files/1/0711/9801/5791/files/MR_web_CHANCE_2.0_Stock_Service_OUT2026_Ipad.pdf?v=1796830421'
+  assign palette_n = product.metafields.custom.n_de_cores_chance_.value | default: 235
+  assign cat_n = 0
+  if cat
+    assign cat_n = cat.variants.size
+  endif
+
+  assign loc = request.locale.iso_code | slice: 0, 2
+  case loc
+    when 'pt'
+      assign t_in = 'Em stock'
+      assign t_only = 'Só em stock'
+      assign t_block = 'Serviço de stock: [n] cores prontas a expedir'
+      assign t_not = '[x] não faz parte da gama em stock.'
+      assign t_pdf = 'Descarregar o catálogo de stock (PDF)'
+      assign t_pal = 'Paleta CHANCE 2.0'
+      assign t_cat = 'Catálogo Mediflex'
+      assign t_pal_s = 'Paleta'
+      assign t_cat_s = 'Catálogo'
+      assign t_pal_note = 'A paleta CHANCE 2.0 completa, produzida na qualidade Mediflex.'
+      assign t_cat_note = 'As [n] cores do catálogo de saúde CHANCE Mediflex, todas em stock.'
+      assign t_colour = 'Cor'
+      assign t_range = 'Gama de cores'
+      assign t_aria = 'em stock'
+    when 'fr'
+      assign t_in = 'En stock'
+      assign t_only = 'En stock uniquement'
+      assign t_block = 'Service stock : [n] coloris prêts à expédier'
+      assign t_not = '[x] ne fait pas partie de la gamme en stock.'
+      assign t_pdf = 'Télécharger le catalogue stock (PDF)'
+      assign t_pal = 'Palette CHANCE 2.0'
+      assign t_cat = 'Catalogue Mediflex'
+      assign t_pal_s = 'Palette'
+      assign t_cat_s = 'Catalogue'
+      assign t_pal_note = 'La palette CHANCE 2.0 complète, fabriquée dans la qualité Mediflex.'
+      assign t_cat_note = 'Les [n] coloris du catalogue santé CHANCE Mediflex, tous en stock.'
+      assign t_colour = 'Couleur'
+      assign t_range = 'Gamme de coloris'
+      assign t_aria = 'en stock'
+    when 'de'
+      assign t_in = 'Auf Lager'
+      assign t_only = 'Nur auf Lager'
+      assign t_block = 'Lagerservice: [n] Farben sofort lieferbar'
+      assign t_not = '[x] gehört nicht zum Lagersortiment.'
+      assign t_pdf = 'Lagerkatalog herunterladen (PDF)'
+      assign t_pal = 'CHANCE 2.0 Palette'
+      assign t_cat = 'Mediflex Katalog'
+      assign t_pal_s = 'Palette'
+      assign t_cat_s = 'Katalog'
+      assign t_pal_note = 'Die komplette CHANCE 2.0 Palette in der Qualität Mediflex.'
+      assign t_cat_note = 'Die [n] Farben des CHANCE Mediflex Healthcare-Katalogs, alle auf Lager.'
+      assign t_colour = 'Farbe'
+      assign t_range = 'Farbsortiment'
+      assign t_aria = 'auf Lager'
+    when 'es'
+      assign t_in = 'En stock'
+      assign t_only = 'Solo en stock'
+      assign t_block = 'Servicio de stock: [n] colores listos para enviar'
+      assign t_not = '[x] no forma parte de la gama en stock.'
+      assign t_pdf = 'Descargar el catálogo de stock (PDF)'
+      assign t_pal = 'Paleta CHANCE 2.0'
+      assign t_cat = 'Catálogo Mediflex'
+      assign t_pal_s = 'Paleta'
+      assign t_cat_s = 'Catálogo'
+      assign t_pal_note = 'La paleta CHANCE 2.0 completa, fabricada en la calidad Mediflex.'
+      assign t_cat_note = 'Los [n] colores del catálogo sanitario CHANCE Mediflex, todos en stock.'
+      assign t_colour = 'Color'
+      assign t_range = 'Gama de colores'
+      assign t_aria = 'en stock'
+    when 'it'
+      assign t_in = 'In stock'
+      assign t_only = 'Solo in stock'
+      assign t_block = 'Servizio stock: [n] colori pronti per la spedizione'
+      assign t_not = '[x] non fa parte della gamma in stock.'
+      assign t_pdf = 'Scarica il catalogo stock (PDF)'
+      assign t_pal = 'Palette CHANCE 2.0'
+      assign t_cat = 'Catalogo Mediflex'
+      assign t_pal_s = 'Palette'
+      assign t_cat_s = 'Catalogo'
+      assign t_pal_note = 'La palette CHANCE 2.0 completa, prodotta nella qualità Mediflex.'
+      assign t_cat_note = 'I [n] colori del catalogo sanitario CHANCE Mediflex, tutti in stock.'
+      assign t_colour = 'Colore'
+      assign t_range = 'Gamma colori'
+      assign t_aria = 'in stock'
+    else
+      assign t_in = 'In stock'
+      assign t_only = 'In stock only'
+      assign t_block = 'Stock service: [n] colours ready to ship'
+      assign t_not = '[x] is not in the stock range.'
+      assign t_pdf = 'Download the stock catalogue (PDF)'
+      assign t_pal = 'CHANCE 2.0 palette'
+      assign t_cat = 'Mediflex catalogue'
+      assign t_pal_s = 'Palette'
+      assign t_cat_s = 'Catalogue'
+      assign t_pal_note = 'The full CHANCE 2.0 palette, made in the Mediflex grade.'
+      assign t_cat_note = 'The [n] colours of the CHANCE Mediflex healthcare catalogue, all in stock.'
+      assign t_colour = 'Colour'
+      assign t_range = 'Colour range'
+      assign t_aria = 'in stock'
+  endcase
+-%}
+{%- if stock_n > 0 or cat -%}
+<div class="mf-stk" data-mf-stk hidden>
+  {%- if cat -%}
+  <div class="mf-stk__tabs" data-mf-tabs>
+    <div role="tablist" aria-label="{{ t_range }}" class="mf-stk__tablist">
+      <button type="button" role="tab" id="mf-tab-pal" aria-selected="true" aria-controls="mf-panel" data-tab="palette"><span class="mf-stk__l">{{ t_pal }}</span><span class="mf-stk__s">{{ t_pal_s }}</span> ({{ palette_n }})</button>
+      <button type="button" role="tab" id="mf-tab-cat" aria-selected="false" aria-controls="mf-panel" tabindex="-1" data-tab="catalogue"><span class="mf-stk__l">{{ t_cat }}</span><span class="mf-stk__s">{{ t_cat_s }}</span> ({{ cat_n }})</button>
+    </div>
+    <p class="mf-stk__note" data-mf-note hidden></p>
+  </div>
+  <div class="selector-wrapper cc-swatches cc-swatches-prod-img mf-stk__cat" data-mf-cat hidden>
+    <label>{{ t_colour }}: <span class="mf-stk__cat-name" data-mf-cat-name></span> <span class="mf-stk__badge">{{ t_in }}</span></label>
+    <select class="noreplace" data-colour-swatch="true" hidden aria-hidden="true" tabindex="-1"></select>
+    <ul class="clickyboxes">
+      {%- for v in cat.variants -%}
+        {%- assign vimg = v.featured_media.preview_image | default: v.image -%}
+        <li><a href="#" data-mf-cvid="{{ v.id }}" data-value="{{ v.title | escape }}" aria-label="{{ v.title | escape }}, {{ t_aria }}" class="mf-stk__in"{% if vimg %} style="--mf-sw:url({{ vimg | image_url: width: 180, height: 180, crop: 'center' }})"{% endif %}>{{ v.title | escape }}</a></li>
+      {%- endfor -%}
+    </ul>
+  </div>
+  {%- endif -%}
+  {%- if stock_n > 0 -%}
+  <label class="mf-stk__only" data-mf-only>
+    <input type="checkbox" data-mf-only-input>
+    <span>{{ t_only }} (<span data-mf-only-n>{{ stock_n }}</span>)</span>
+  </label>
+  {%- endif -%}
+  <div class="mf-stk__block" data-mf-block>
+    <svg class="mf-stk__icon" width="28" height="28" viewBox="0 0 28 28" aria-hidden="true" focusable="false"><circle cx="14" cy="14" r="12" fill="none" stroke="#464654" stroke-width="1.5"/><circle cx="14" cy="14" r="6" fill="none" stroke="#464654" stroke-width="1.5"/><circle cx="14" cy="14" r="2" fill="#464654"/></svg>
+    <div>
+      <span class="mf-stk__head" data-mf-head></span>
+      <span class="mf-stk__not" data-mf-not hidden></span>
+      <a class="mf-stk__pdf" href="{{ pdf }}" target="_blank" rel="noopener">{{ t_pdf }} →</a>
+    </div>
+  </div>
+</div>
+<style>
+  .mf-stk__tablist { display: flex; flex-wrap: nowrap; gap: 20px; border-bottom: 1px solid #dbdbdb; overflow: hidden; }
+  .mf-stk__tablist button { flex: 0 0 auto; appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; margin: 0 0 -1px; padding: 12px 0; min-height: 44px; font: inherit; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: #464654; cursor: pointer; white-space: nowrap; }
+  .mf-stk__tablist button[aria-selected="true"] { border-bottom-color: #111; color: #111; }
+  .mf-stk__tablist .mf-stk__s, .mf-stk__tablist.is-short .mf-stk__l { display: none; }
+  .mf-stk__tablist.is-short .mf-stk__s { display: inline; }
+  @media (max-width: 767px) { .mf-stk__tablist { gap: 18px; } .mf-stk__tablist button { font-size: 12px; letter-spacing: .05em; } }
+  .mf-stk__note[hidden] { display: none; }
+  .mf-stk__note { margin: 12px 0 0; font-size: 14px; color: #464654; }
+  .mf-stk__badge { display: inline-block; margin-left: 8px; padding: 3px 7px 2px; font-size: 11px; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; color: #464654; border: 1px solid #464654; line-height: 1.2; vertical-align: middle; }
+  .mf-stk__badge[hidden] { display: none; }
+  .mf-stk__only { display: flex; width: max-content; align-items: center; gap: 8px; min-height: 44px; margin: 0 0 6px; font-size: 14px; font-weight: 400 !important; color: #111; cursor: pointer; }
+  .mf-stk__tabs { margin-bottom: 16px; }
+  .mf-stk__cat-name { font-weight: 400; }
+  .mf-stk__only input { width: 18px; height: 18px; margin: 0; accent-color: #464654; }
+  .mf-stk__dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #464654; border: 2px solid #fff; box-shadow: 0 0 0 1px #464654; box-sizing: border-box; }
+  .cc-swatches .clickyboxes li { position: relative; }
+  .cc-swatches select[data-colour-swatch] + .clickyboxes li a.mf-stk__in::after { content: ""; position: absolute; top: 4px; right: 4px; left: auto; bottom: auto; width: 10px; height: 10px; border-radius: 50%; background: #464654; border: 2px solid #fff; box-sizing: border-box; z-index: 2; opacity: 1; display: block !important; }
+  .mf-stk__cat .clickyboxes a::before { background-image: var(--mf-sw); }
+  .mf-stk__cat .clickyboxes { display: flex; flex-wrap: wrap; }
+  .cc-swatches.mf-stk--only .clickyboxes li:not(.mf-stk__li-in) { display: none !important; }
+  .cc-swatches.mf-stk--only .clickyboxes li.mf-stk__li-in { display: inline-block !important; }
+  .cc-swatches.mf-stk--only + .sc-tools, .cc-swatches.mf-stk--only .sc-tools { display: none; }
+  .mf-stk__block { display: flex; gap: 12px; align-items: flex-start; margin: 16px 0 0; padding: 16px 0 0; border-top: 1px solid #dbdbdb; }
+  .mf-stk__block .mf-stk__icon { margin-top: 0; }
+  .mf-stk__not { display: none !important; }
+  .mf-stk__block .mf-stk__pdf { margin-top: 6px; }
+  .mf-stk__dl { margin: 10px 0 0; }
+  .mf-stk__dl .button { display: flex; align-items: center; justify-content: center; min-height: 44px; width: 100%; }
+  .mf-stk__moved.mf-catalogue { margin: 10px 0 0; }
+  .product-detail__form__action.mf-stk__act { margin-top: 8px; padding-top: 0; padding-bottom: 0; }
+  form:has(.mf-stk__act) .error-message:empty { margin: 0; padding: 0; }
+  .mf-stk__icon { flex: 0 0 auto; margin-top: 1px; }
+  .mf-stk__head { display: block; font-weight: 600; font-size: 16px; line-height: 1.3; color: #111; }
+  .mf-stk__not { display: block; font-size: 14px; line-height: 1.4; color: #464654; margin-top: 3px; }
+  .mf-stk__not[hidden] { display: none; }
+  .mf-stk__pdf { display: inline-block; margin-top: 8px; font-size: 14px; font-weight: 600; color: #464654; }
+  .mf-stk__cat[hidden], .cc-swatches[data-mf-hide] { display: none !important; }
+</style>
+<script>
+(function () {
+  var root = document.querySelector('[data-mf-stk]'); if (!root || root.__mf) return; root.__mf = true;
+  var T = { block: {{ t_block | json }}, not: {{ t_not | json }}, in: {{ t_in | json }}, aria: {{ t_aria | json }},
+            palNote: {{ t_pal_note | json }}, catNote: {{ t_cat_note | replace: '[n]', cat_n | json }} };
+  var STOCK = {{ stock_names | split: '¦' | json }};
+  var stockSet = {}; STOCK.forEach(function (n) { if (n) stockSet[n] = 1; });
+  var CAT_N = {{ cat_n }};
+  var tab = 'palette';
+
+  function ready(fn) { var tries = 0; (function t() { var w = document.querySelector('.cc-swatches--many'); if (w && w.querySelector('.clickyboxes')) fn(w); else if (++tries < 80) setTimeout(t, 125); })(); }
+
+  ready(function (wrap) {
+    var list = wrap.querySelector('.clickyboxes');
+    var label = wrap.querySelector('label');
+    var colourSel = wrap.querySelector('select');
+    var area = wrap.closest('.product-area') || document;
+    var opts = wrap.closest('.option-selectors') || wrap;
+    var form = area.querySelector('form.product-purchase-form') || area.querySelector('form[action*="/cart/add"]');
+    var idSel = form && form.querySelector('select[name=id]');
+
+    // 1. mark + sort palette swatches
+    var lis = [].slice.call(list.children);
+    var inL = [], outL = [];
+    lis.forEach(function (li) {
+      var a = li.querySelector('a'); if (!a) return;
+      var n = a.getAttribute('data-value');
+      if (stockSet[n]) { li.classList.add('mf-stk__li-in'); a.classList.add('mf-stk__in'); a.setAttribute('aria-label', n + ', ' + T.aria); inL.push(li); }
+      else { a.setAttribute('aria-label', n); outL.push(li); }
+    });
+    outL.sort(function (x, y) { return x.querySelector('a').getAttribute('data-value').localeCompare(y.querySelector('a').getAttribute('data-value')); });
+    inL.concat(outL).forEach(function (li) { list.appendChild(li); });
+
+    // 2. move the server-rendered pieces into place
+    var tabs = root.querySelector('[data-mf-tabs]'), cat = root.querySelector('[data-mf-cat]');
+    var only = root.querySelector('[data-mf-only]'), block = root.querySelector('[data-mf-block]');
+    if (tabs) opts.parentNode.insertBefore(tabs, opts);
+    // keep select + .clickyboxes adjacent: the swatch-image CSS uses the sibling combinator
+    if (only) wrap.insertBefore(only, colourSel && colourSel.parentNode === wrap ? colourSel : list);
+    if (cat) opts.parentNode.insertBefore(cat, opts.nextSibling);
+    opts.parentNode.insertBefore(block, (cat || opts).nextSibling);
+    root.parentNode && root.parentNode.removeChild(root);
+    // buy section order: stock heading + PDF link → add free sample → download catalogue → request physical catalogue
+    var addBtn = form && form.querySelector('button[name=add]'), act = addBtn && addBtn.closest('.product-detail__form__action');
+    if (act) {
+      act.classList.add('mf-stk__act');
+      var after = act;
+      var dlUrl = {{ product.metafields.custom.download_catalogue_url.value | json }};
+      if (dlUrl) {
+        var dl = [].slice.call(area.querySelectorAll('a.product-area__link')).filter(function (a) { return a.getAttribute('href') === dlUrl; })[0];
+        if (dl) { var dw = document.createElement('div'); dw.className = 'mf-stk__dl'; dl.className = 'button alt mf-catalogue__btn'; dw.appendChild(dl); after.parentNode.insertBefore(dw, after.nextSibling); after = dw; }
+      }
+      var catBtn = area.querySelector('.mf-catalogue');
+      if (catBtn) { catBtn.classList.add('mf-stk__moved'); after.parentNode.insertBefore(catBtn, after.nextSibling); }
+    }
+
+    // 3. label badge
+    var badge = document.createElement('span'); badge.className = 'mf-stk__badge'; badge.textContent = T.in; badge.hidden = true;
+    var head = block.querySelector('[data-mf-head]'), not = block.querySelector('[data-mf-not]');
+    function selName() { var a = list.querySelector('a.active'); return a ? a.getAttribute('data-value') : ''; }
+    function render() {
+      if (tab === 'catalogue') {
+        head.textContent = T.block.replace('[n]', CAT_N); not.hidden = true; return;
+      }
+      var s = selName(), inS = !!stockSet[s];
+      if (badge.parentNode !== label || label.lastChild !== badge) label.appendChild(badge);
+      badge.hidden = !inS;
+      head.textContent = T.block.replace('[n]', STOCK.filter(Boolean).length);
+      not.hidden = inS || !s; not.textContent = T.not.replace('[x]', s);
+    }
+    new MutationObserver(function () { if (label.lastChild !== badge) render(); }).observe(label, { childList: true });
+    if (colourSel) colourSel.addEventListener('change', function () { setTimeout(render, 0); });
+    list.addEventListener('click', function () { setTimeout(render, 30); });
+    render();
+
+    // 4. in-stock-only filter
+    var onlyIn = only && only.querySelector('input');
+    if (onlyIn) onlyIn.addEventListener('change', function () { wrap.classList.toggle('mf-stk--only', onlyIn.checked); var tools = wrap.querySelector('.sc-tools'); if (tools) tools.hidden = onlyIn.checked; });
+
+    // 5. Mediflex catalogue tab
+    if (!tabs || !cat) return;
+    var tabBtns = [].slice.call(tabs.querySelectorAll('[role=tab]')), note = tabs.querySelector('[data-mf-note]');
+    var catList = cat.querySelector('.clickyboxes'), catName = cat.querySelector('[data-mf-cat-name]');
+    var catOpt = null, catVid = null;
+    var first = catList.querySelector('a'); if (first) { first.classList.add('active'); catVid = first.getAttribute('data-mf-cvid'); catName.textContent = first.getAttribute('data-value'); }
+    catList.addEventListener('click', function (e) {
+      var a = e.target.closest('a'); if (!a) return; e.preventDefault();
+      catList.querySelectorAll('a.active').forEach(function (x) { x.classList.remove('active'); });
+      a.classList.add('active'); catVid = a.getAttribute('data-mf-cvid'); catName.textContent = a.getAttribute('data-value');
+    });
+    function restorePaletteLabel() { var l = wrap.querySelector('.cc-swatches__label'); var s = selName(); if (l && s) l.textContent = s; }
+    if (form) form.addEventListener('submit', function () {
+      if (tab !== 'catalogue' || !idSel || !catVid) return;
+      if (!catOpt) { catOpt = document.createElement('option'); idSel.appendChild(catOpt); }
+      catOpt.value = catVid; idSel.value = catVid;
+    }, true);
+    function setTab(t) {
+      tab = t;
+      tabBtns.forEach(function (b) { var on = b.getAttribute('data-tab') === t; b.setAttribute('aria-selected', on); b.tabIndex = on ? 0 : -1; });
+      note.textContent = t === 'catalogue' ? T.catNote : ''; note.hidden = t !== 'catalogue';
+      if (t === 'catalogue') { wrap.setAttribute('data-mf-hide', ''); cat.hidden = false; }
+      else { wrap.removeAttribute('data-mf-hide'); cat.hidden = true; if (idSel && catOpt && idSel.value === catVid) idSel.selectedIndex = 0; if (colourSel) { var ev = document.createEvent('HTMLEvents'); ev.initEvent('change', true, false); colourSel.dispatchEvent(ev); } restorePaletteLabel(); }
+      render();
+    }
+    var tl = tabs.querySelector('.mf-stk__tablist');
+    function fit() { tl.classList.remove('is-short'); if (tl.scrollWidth > tl.clientWidth + 1) tl.classList.add('is-short'); }
+    fit(); if ('ResizeObserver' in window) new ResizeObserver(fit).observe(tl); else window.addEventListener('resize', fit);
+    tabBtns.forEach(function (b, i) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+      b.addEventListener('keydown', function (e) { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { var n = tabBtns[(i + (e.key === 'ArrowRight' ? 1 : tabBtns.length - 1)) % tabBtns.length]; n.focus(); n.click(); } });
+    });
+  });
+})();
+</script>
+{%- endif -%}
