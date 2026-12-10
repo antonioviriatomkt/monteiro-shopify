@@ -2,6 +2,23 @@
 
 {%- liquid
   assign resellers = shop.metaobjects.reseller.values
+  comment
+    Country names by locale: the reseller entries hold them in English only. A country missing here shows in English.
+  endcomment
+  assign country_map = ''
+  case request.locale.iso_code
+    when 'pt-PT'
+      assign country_map = 'Switzerland=Suíça|Portugal=Portugal|France=França|Netherlands=Países Baixos|Germany=Alemanha|Austria=Áustria|Lithuania=Lituânia'
+    when 'fr'
+      assign country_map = 'Switzerland=Suisse|Portugal=Portugal|France=France|Netherlands=Pays-Bas|Germany=Allemagne|Austria=Autriche|Lithuania=Lituanie'
+    when 'de'
+      assign country_map = 'Switzerland=Schweiz|Portugal=Portugal|France=Frankreich|Netherlands=Niederlande|Germany=Deutschland|Austria=Österreich|Lithuania=Litauen'
+    when 'es'
+      assign country_map = 'Switzerland=Suiza|Portugal=Portugal|France=Francia|Netherlands=Países Bajos|Germany=Alemania|Austria=Austria|Lithuania=Lituania'
+    when 'it'
+      assign country_map = 'Switzerland=Svizzera|Portugal=Portogallo|France=Francia|Netherlands=Paesi Bassi|Germany=Germania|Austria=Austria|Lithuania=Lituania'
+  endcase
+  assign country_map = country_map | split: '|'
 -%}
 
 <section
@@ -37,7 +54,16 @@
               </div>
               <h3 class="reseller-card__name">{{ r.name.value }}</h3>
               {%- if r.country.value != blank -%}
-                <p class="reseller-card__country">{{ r.country.value }}</p>
+                {%- liquid
+                  assign country = r.country.value
+                  for pair in country_map
+                    assign kv = pair | split: '='
+                    if kv[0] == r.country.value
+                      assign country = kv[1]
+                    endif
+                  endfor
+                -%}
+                <p class="reseller-card__country">{{ country }}</p>
               {%- endif -%}
             </a>
           </li>
