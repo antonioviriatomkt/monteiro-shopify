@@ -1,6 +1,33 @@
 {%- assign is_featured_product = false -%}
 
 {%- liquid
+  comment
+    10/12/2026: CHANCE Mediflex shows only the 36 colours of its own catalogue. They live on the hidden
+    product linked in custom.catalogue_product, so gallery, swatches, form and product JSON run on that
+    product and the theme switches image / adds to cart as usual. Everything else (description, title,
+    recommendations, physical catalogue, structured data) stays on the page product. Images = theme
+    assets mediflex-<colour>.jpg, cut from the SET2026 catalogue.
+  endcomment
+  assign mf_page_product = product
+  assign mf_cat_product = product.metafields.custom.catalogue_product.value
+  if mf_cat_product and mf_cat_product.variants.size > 0
+    assign product = mf_cat_product
+  else
+    assign mf_cat_product = false
+  endif
+  assign mf_colour_label = 'Colour'
+  case request.locale.iso_code
+    when 'pt-PT'
+      assign mf_colour_label = 'Cor'
+    when 'fr'
+      assign mf_colour_label = 'Couleur'
+    when 'de'
+      assign mf_colour_label = 'Farbe'
+    when 'es'
+      assign mf_colour_label = 'Color'
+    when 'it'
+      assign mf_colour_label = 'Colore'
+  endcase
   assign current_variant = product.selected_or_first_available_variant
   comment
     T5 (01/10/2026): with no ?variant= in the URL, open on the variant whose image IS the product's
@@ -142,7 +169,26 @@
     >
       <div class="theme-viewport swiper-container" data-swiper-nav-style="{{ section.settings.slide_nav_style }}">
         <div class="theme-images swiper-wrapper">
-          {% if product != blank %}
+          {% if mf_cat_product %}
+            {% for variant in product.variants %}
+              {%- assign mf_img = variant.title | handle | prepend: 'mediflex-' | append: '.jpg' -%}
+              <div class="theme-img theme-img-{{ forloop.index }} swiper-slide {% if current_variant.id == variant.id %}current-img{% endif %}"
+                   data-full-size="{{ mf_img | asset_url }}">
+                <div class="product-media product-media--image"
+                     data-media-id="{{ variant.featured_media.id }}"
+                     data-media-type="image">
+                  {%- comment -%} the 180px swatch is already loaded: it fills the frame until the sharp image arrives {%- endcomment -%}
+                  <div class="rimage-wrapper" style="padding-top:100%;background:url({{ mf_img | asset_img_url: '180x' }}) center/cover no-repeat">
+                    <img class="rimage__image lazyload--manual {% unless current_variant.id == variant.id %}fade-in{% endunless %}"
+                         {% if current_variant.id == variant.id %}src="{{ mf_img | asset_url }}"{% endif %}
+                         data-src="{{ mf_img | asset_url }}"
+                         height="609" width="609"
+                         alt="{{ mf_page_product.title | escape }} {{ variant.title | escape }}">
+                  </div>
+                </div>
+              </div>
+            {% endfor %}
+          {% elsif product != blank %}
             {% for media in product.media %}
               <div class="theme-img theme-img-{{ forloop.index }} swiper-slide {% if featured_media == media %}current-img{% endif %}"
                       {% if media.media_type == "image" %}
@@ -294,7 +340,7 @@
 
                       {% if product.variants.size > 1 %}
                         .product-area[data-product-id="{{ product.id }}"] .option--{{ swatch_option_name_lowercase | handle }} select[data-colour-swatch="true"] + .clickyboxes [data-value="{{ swatch_value }}"]::before {
-                          background-image: url({{ variant.featured_media.preview_image | img_url: '180x', crop: 'center' }});
+                          background-image: url({% if mf_cat_product %}{{ variant.title | handle | prepend: 'mediflex-' | append: '.jpg' | asset_img_url: '180x' }}{% else %}{{ variant.featured_media.preview_image | img_url: '180x', crop: 'center' }}{% endif %});
                         }
                       {%- else -%}
                         .product-area[data-product-id="{{ product.id }}"] .option--{{ swatch_option_name_lowercase | handle }} select[data-colour-swatch="true"] + .clickyboxes [data-value="{{ current_variant.id }}"]::before {
@@ -309,6 +355,15 @@
             {%- endif -%}
 
             {%- for block in section.blocks -%}
+              {%- liquid
+                if mf_cat_product
+                  if block.type == 'variant_picker' or block.type == 'buy_buttons'
+                    assign product = mf_cat_product
+                  else
+                    assign product = mf_page_product
+                  endif
+                endif
+              -%}
               {%- case block.type -%}
                 {%- when '@app' -%}
                   <div data-show-in-quickbuy="{{ show_app_blocks_in_quickbuy }}">
@@ -488,8 +543,17 @@
                           {% if settings.swatch_enabled and cc_swatch_names_check contains cc_opt_check %}
                             {% assign show_swatches = true %}
                           {% endif %}
+                          {%- liquid
+                            assign mf_many = false
+                            if show_swatches
+                              if option.values.size > 60 or mf_cat_product
+                                assign mf_many = true
+                                assign sc_many = true
+                              endif
+                            endif
+                          -%}
 
-                          <div class="selector-wrapper {% if show_swatches %} cc-swatches option--{{ swatch_option_name_lowercase | handle }} {% if settings.swatch_use_prod_images == true %}cc-swatches-prod-img{% endif %}{% endif %}{% if show_swatches and option.values.size > 60 %} cc-swatches--many{% assign sc_many = true %}{% endif %}"
+                          <div class="selector-wrapper {% if show_swatches %} cc-swatches option--{{ swatch_option_name_lowercase | handle }} {% if settings.swatch_use_prod_images == true %}cc-swatches-prod-img{% endif %}{% endif %}{% if mf_many %} cc-swatches--many{% if mf_cat_product %} is-expanded mf-all-colours{% endif %}{% endif %}"
                               data-option-name="{{ option.name }}"{% if option_name_lowercase contains 'metali' %} style="display:none" aria-hidden="true"{% endif %}>
                             {% comment %}T4 (30/09): the Metalized option is implied by the colour and set by theme.js — hidden{% endcomment %}
                             {% capture size_chart_html %}
@@ -522,7 +586,7 @@
                               {%- endif -%}
                             {% endcapture %}
                             <label {% if option.name == 'default' %}class="hidden"{% endif %} for="option-{{ option.name | handle }}-{{ product.id }}">
-                              {%- comment -%} T5: selected value follows current_variant (featured-image default), not option.selected_value. {%- endcomment -%}{%- assign mf_oi = option.position | minus: 1 -%}{%- assign mf_osv = current_variant.options[mf_oi] | default: option.selected_value -%}{%- if option.name == 'Color' and request.locale.iso_code == 'en' -%}Colour{%- else -%}{{- option.name -}}{%- endif -%}{%- if show_swatches -%}: <span class="cc-swatches__label">{{ mf_osv }}</span>{%- endif -%}
+                              {%- comment -%} T5: selected value follows current_variant (featured-image default), not option.selected_value. {%- endcomment -%}{%- assign mf_oi = option.position | minus: 1 -%}{%- assign mf_osv = current_variant.options[mf_oi] | default: option.selected_value -%}{%- if mf_cat_product -%}{{ mf_colour_label }}{%- elsif option.name == 'Color' and request.locale.iso_code == 'en' -%}Colour{%- else -%}{{- option.name -}}{%- endif -%}{%- if show_swatches -%}: <span class="cc-swatches__label">{{ mf_osv }}</span>{%- endif -%}
                               {%- if block.settings.variant_style == 'underlined' and show_swatches == false -%}{{ size_chart_html }}{%- endif -%}
                             </label>
                             <select id="option-{{ option.name | handle }}-{{ product.id }}"
@@ -539,8 +603,8 @@
                           </div>
                         {% endfor %}
                       </div>
-                      {% if sc_many %}{% render 'mf-stock-picker', product: product %}{% endif %}
-                      {% render 'mf-catalogue-button', product: product %}
+                      {% if sc_many %}{% render 'mf-stock-picker', product: product, page_product: mf_page_product, all_stock: mf_cat_product %}{% endif %}
+                      {% render 'mf-catalogue-button', product: mf_page_product %}
 
                     {% else %}
                       <input type="hidden" class="single_variant_availability" value="{{ product.variants.first.inventory_quantity }}"/>
@@ -1160,12 +1224,17 @@
   </div>
 </div>
 
+{%- if mf_cat_product -%}{%- assign product = mf_cat_product -%}{%- endif -%}
 <script type="application/json" id="cc-product-json-{{ product.id }}">
   {{ product | json }}
 </script>
+{%- if mf_cat_product -%}
+  {%- assign product = mf_page_product -%}
+  {%- assign current_variant = product.selected_or_first_available_variant -%}
+{%- endif -%}
 
 
-{% if sc_many %}{% render 'swatch-collapse', n_colours: product.metafields.custom.n_de_cores_chance_.value %}{% endif %}
+{% if sc_many %}{% if mf_cat_product %}<style>.mf-all-colours .sc-tools { display: none; }</style>{% endif %}{% render 'swatch-collapse', n_colours: product.metafields.custom.n_de_cores_chance_.value %}{% endif %}
 {%- comment -%} T3 (30/09): grade products canonicalise to their collection, which carries the Product node. {%- endcomment -%}
 {%- assign mf_grade_key = ',' | append: product.handle | append: ',' -%}
 {%- unless ',chance-classic,chance-bioblend,' contains mf_grade_key -%}
