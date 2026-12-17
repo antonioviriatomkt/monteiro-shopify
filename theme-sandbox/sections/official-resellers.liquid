@@ -8,15 +8,15 @@
   assign country_map = ''
   case request.locale.iso_code
     when 'pt-PT'
-      assign country_map = 'Switzerland=Suíça|Portugal=Portugal|France=França|Netherlands=Países Baixos|Germany=Alemanha|Austria=Áustria|Lithuania=Lituânia'
+      assign country_map = 'Switzerland=Suíça|Portugal=Portugal|France=França|Netherlands=Países Baixos|Germany=Alemanha|Austria=Áustria|Lithuania=Lituânia|Slovenia=Eslovénia'
     when 'fr'
-      assign country_map = 'Switzerland=Suisse|Portugal=Portugal|France=France|Netherlands=Pays-Bas|Germany=Allemagne|Austria=Autriche|Lithuania=Lituanie'
+      assign country_map = 'Switzerland=Suisse|Portugal=Portugal|France=France|Netherlands=Pays-Bas|Germany=Allemagne|Austria=Autriche|Lithuania=Lituanie|Slovenia=Slovénie'
     when 'de'
-      assign country_map = 'Switzerland=Schweiz|Portugal=Portugal|France=Frankreich|Netherlands=Niederlande|Germany=Deutschland|Austria=Österreich|Lithuania=Litauen'
+      assign country_map = 'Switzerland=Schweiz|Portugal=Portugal|France=Frankreich|Netherlands=Niederlande|Germany=Deutschland|Austria=Österreich|Lithuania=Litauen|Slovenia=Slowenien'
     when 'es'
-      assign country_map = 'Switzerland=Suiza|Portugal=Portugal|France=Francia|Netherlands=Países Bajos|Germany=Alemania|Austria=Austria|Lithuania=Lituania'
+      assign country_map = 'Switzerland=Suiza|Portugal=Portugal|France=Francia|Netherlands=Países Bajos|Germany=Alemania|Austria=Austria|Lithuania=Lituania|Slovenia=Eslovenia'
     when 'it'
-      assign country_map = 'Switzerland=Svizzera|Portugal=Portogallo|France=Francia|Netherlands=Paesi Bassi|Germany=Germania|Austria=Austria|Lithuania=Lituania'
+      assign country_map = 'Switzerland=Svizzera|Portugal=Portogallo|France=Francia|Netherlands=Paesi Bassi|Germany=Germania|Austria=Austria|Lithuania=Lituania|Slovenia=Slovenia'
   endcase
   assign country_map = country_map | split: '|'
 -%}
